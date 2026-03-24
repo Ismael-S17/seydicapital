@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond the Wins — Brooklyn Nets Strategy Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --off-black: #111111;
+    --card-bg: #161616;
+    --border: #252525;
+    --white: #f5f5f0;
+    --white-dim: rgba(245,245,240,0.55);
+    --white-faint: rgba(245,245,240,0.12);
+    --red: #C8102E;
+    --red-dim: rgba(200,16,46,0.15);
+    --gold: #C9A84C;
+    --gold-dim: rgba(201,168,76,0.12);
+    --warriors: #1D4E2A;
+    --warriors-light: #2a6e3c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-brand .dot { width: 7px; height: 7px; background: var(--red); border-radius: 50%; }
+  .nav-links {
+    display: flex; gap: 6px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--white);
+    background: var(--white-faint);
+  }
+  .nav-links a.active { color: var(--red); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+  section { padding: 100px 0; }
+  section:first-of-type { padding-top: 140px; }
+
+  /* ── REVEAL ANIMATION ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--red);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding-bottom: 80px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 70% 40%, rgba(200,16,46,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 55%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.35;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow .pill {
+    background: var(--red-dim);
+    border: 1px solid rgba(200,16,46,0.3);
+    color: var(--red);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+  }
+  h1.hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 10vw, 140px);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  h1.hero-title span { color: var(--red); }
+  .hero-subtitle {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--white-dim);
+    max-width: 560px;
+    margin-bottom: 48px;
+    line-height: 1.5;
+  }
+  .hero-meta {
+    display: flex; gap: 40px; align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .hero-meta-item span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+  }
+  .hero-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--red), var(--gold), transparent);
+    margin-bottom: 48px;
+    animation: lineGrow 1.2s ease forwards;
+    transform-origin: left;
+  }
+  @keyframes lineGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .scroll-hint {
+    position: absolute; bottom: 28px; right: 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    display: flex; align-items: center; gap: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px; height: 36px;
+    background: linear-gradient(to bottom, var(--white-dim), transparent);
+  }
+
+  /* ── SECTION HEADERS ── */
+  h2.section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  h2.section-title em { color: var(--red); font-style: normal; }
+  .section-intro {
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--white-dim);
+    max-width: 680px;
+    line-height: 1.65;
+    margin-bottom: 56px;
+  }
+
+  /* ── STAT CALLOUTS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 60px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    padding: 32px 28px;
+    transition: background 0.2s;
+  }
+  .stat-card:hover { background: #1c1c1c; }
+  .stat-card .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .stat-card .stat-num.red { color: var(--red); }
+  .stat-card .stat-num.gold { color: var(--gold); }
+  .stat-card .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--white-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .stat-card .stat-note {
+    font-size: 12px;
+    color: rgba(245,245,240,0.35);
+    line-height: 1.4;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+  }
+  .comparison-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .comparison-table th:nth-child(2) { color: var(--white-dim); }
+  .comparison-table th:nth-child(3) { color: #5aad73; }
+  .comparison-table th:nth-child(4) { color: #C9A84C; }
+  .comparison-table td:nth-child(4) { font-size: 11px; vertical-align: top; }
+  .comparison-table th:nth-child(4) { color: var(--gold); }
+  .comparison-table td:nth-child(4) { color: var(--gold); font-size: 11px; }
+  .comparison-table td {
+    padding: 14px 20px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(37,37,37,0.6);
+    vertical-align: top;
+  }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table tr:hover td { background: var(--white-faint); }
+  .comparison-table td:first-child {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--white-dim);
+    letter-spacing: 0.04em;
+  }
+  .comparison-table td:nth-child(2) { color: var(--white); }
+  .comparison-table td:nth-child(3) { color: #5aad73; }
+  .comparison-table .gap-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    background: var(--red-dim);
+    color: var(--red);
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-left: 8px;
+    letter-spacing: 0.05em;
+  }
+  .comparison-table .tag-good {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    background: rgba(90,173,115,0.12);
+    color: #5aad73;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-left: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TWO-COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 32px;
+    border-radius: 2px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(200,16,46,0.3); transform: translateY(-2px); }
+  .card-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .card p {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.65;
+  }
+  .card .card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* ── QUOTE / CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--red);
+    padding: 24px 28px;
+    background: var(--red-dim);
+    margin: 40px 0;
+    border-radius: 0 2px 2px 0;
+  }
+  .callout p {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .callout .callout-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .callout-gold {
+    border-left-color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .callout-gold .callout-label { color: var(--gold); }
+
+  /* ── FAN SEGMENTS ── */
+  .segment-row {
+    display: grid;
+    grid-template-columns: 180px 80px 1fr 1fr;
+    gap: 0;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .segment-row:hover { background: var(--white-faint); }
+  .segment-row.header {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--white-dim);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .segment-row .seg-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+  }
+  .loyalty-bar {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .loyalty-pip {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .loyalty-pip.filled { background: var(--red); }
+  .loyalty-pip.gold { background: var(--gold); }
+  .seg-desc {
+    font-size: 12px;
+    color: var(--white-dim);
+    line-height: 1.4;
+    padding-right: 20px;
+  }
+  .seg-vuln {
+    font-size: 12px;
+    color: rgba(200,16,46,0.8);
+    line-height: 1.4;
+  }
+
+  /* ── STRATEGY PILLARS ── */
+  .pillar {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .pillar:hover { border-color: rgba(201,168,76,0.4); }
+  .pillar-num {
+    background: var(--card-bg);
+    border-right: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+  .pillar-body {
+    background: var(--card-bg);
+    padding: 28px 32px;
+  }
+  .pillar-body h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .pillar-body .pillar-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .pillar-body p {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .pillar-body ul {
+    list-style: none;
+    padding: 0;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 4px;
+  }
+  .pillar-body ul li {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--gold);
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── ROADMAP ── */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  .roadmap-phase {
+    background: var(--card-bg);
+    padding: 32px 28px;
+  }
+  .roadmap-phase .phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .roadmap-phase h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 20px;
+    letter-spacing: 0.04em;
+  }
+  .roadmap-phase ul {
+    list-style: none;
+    padding: 0;
+  }
+  .roadmap-phase ul li {
+    font-size: 13px;
+    color: var(--white-dim);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(37,37,37,0.6);
+    line-height: 1.4;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .roadmap-phase ul li::before {
+    content: '→';
+    color: var(--red);
+    font-size: 11px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .roadmap-phase ul li:last-child { border-bottom: none; }
+
+  /* ── CLOSING ── */
+  #closing {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 100px 0 80px;
+  }
+  #closing .big-statement {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    color: var(--white);
+    max-width: 800px;
+    margin: 0 auto 32px;
+    letter-spacing: 0.02em;
+  }
+  #closing .big-statement span { color: var(--red); }
+  #closing .closing-body {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--white-dim);
+    max-width: 560px;
+    margin: 0 auto 48px;
+    line-height: 1.7;
+  }
+  .sig {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .sig .sig-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+  .sig .sig-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .sig-line {
+    width: 40px; height: 1px;
+    background: var(--red);
+    margin: 8px auto;
+  }
+
+  /* ── REVENUE BAR CHART ── */
+  .revenue-bars { margin: 40px 0; }
+  .rev-bar-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 80px;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .rev-bar-label {
+    font-size: 12px;
+    color: var(--white-dim);
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .rev-bar-track {
+    height: 10px;
+    background: rgba(37,37,37,0.8);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .rev-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .rev-bar-fill.nets { background: linear-gradient(90deg, var(--red), rgba(200,16,46,0.5)); }
+  .rev-bar-fill.warriors { background: linear-gradient(90deg, #5aad73, rgba(90,173,115,0.5)); }
+  .rev-bar-fill.nets-sub { background: linear-gradient(90deg, var(--gold), rgba(201,168,76,0.4)); }
+  .rev-bar-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--white);
+    text-align: left;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin: 60px 0;
+  }
+
+  /* ── UTILITY ── */
+  .text-red { color: var(--red); }
+  .text-gold { color: var(--gold); }
+  .mono { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.04em; }
+  .mt-24 { margin-top: 24px; }
+  .mt-40 { margin-top: 40px; }
+  .mb-8 { margin-bottom: 8px; }
+
+  /* ── BRAND TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin: 40px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 4px; bottom: 4px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--red), var(--gold), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 32px 20px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -4px; top: 6px;
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .timeline-item .t-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .timeline-item h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .timeline-item p {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.55;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .container { padding: 0 20px; }
+    section { padding: 70px 0; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .roadmap { grid-template-columns: 1fr; }
+    .segment-row { grid-template-columns: 1fr; gap: 8px; }
+    .segment-row.header { display: none; }
+    .rev-bar-row { grid-template-columns: 130px 1fr 60px; }
+    h1.hero-title { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="dot"></div>
+    SEYDI CAPITAL — BEYOND THE WINS
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="#financials">Financials</a></li>
+    <li><a href="#koch">Koch Deal</a></li>
+    <li><a href="#brand">Brand</a></li>
+    <li><a href="#fans">Fan Loyalty</a></li>
+    <li><a href="#moat">Moat</a></li>
+    <li><a href="#strategy">Strategy</a></li>
+    <li><a href="#risk">Risk</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <div class="hero-eyebrow reveal">
+      <span class="pill">Strategy Analysis</span>
+      Brand &amp; Revenue Intelligence
+    </div>
+    <h1 class="hero-title reveal reveal-delay-1">
+      BEYOND<br><span>THE WINS</span>
+    </h1>
+    <p class="hero-subtitle reveal reveal-delay-2">
+      A brand and revenue growth analysis of the Brooklyn Nets — examining how a franchise with visibility, style, and market size builds durable fan loyalty and stable revenue that outlasts any roster.
+    </p>
+    <div class="hero-divider reveal reveal-delay-3"></div>
+    <div class="hero-meta reveal reveal-delay-4">
+      <div class="hero-meta-item">
+        <label>Authored by</label>
+        <span>Ismael A. Seydi</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Role</label>
+        <span>Seydi Capital | Creative Finance &amp; Brand Strategy</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Case Study</label>
+        <span>Brooklyn Nets</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Benchmark</label>
+        <span>Golden State Warriors</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Version</label>
+        <span>2.0 — The Seydi Approach</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- SECTION 1: THE PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="section-label reveal">01 — Core Problem</div>
+    <h2 class="section-title reveal reveal-delay-1">THE HYPE<br><em>CYCLE TRAP</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      Since moving to Brooklyn in 2012, the Nets gained real visibility, cultural credibility, and a globally recognized brand identity. But they have not converted any of it into durable institutional trust. Revenue and engagement spike when stars arrive — and collapse when they leave.
+    </p>
+
+    <div class="stat-grid reveal reveal-delay-2">
+      <div class="stat-card">
+        <div class="stat-num red counter" data-target="13">0</div>
+        <div class="stat-label">Years in Brooklyn</div>
+        <div class="stat-note">Still no stable fan base majority identifying as Brooklyn's team</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num counter" data-target="2">0</div>
+        <div class="stat-label">Superteam Resets</div>
+        <div class="stat-note">Pierce/KG era (2013–14) and KD/Kyrie/Harden era (2019–22)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num gold">16.7<span style="font-size:28px">%</span></div>
+        <div class="stat-label">Brooklyn TV Viewers</div>
+        <div class="stat-note">Only 16.7% of YES Network viewers are actually from Brooklyn</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num red">$<span class="counter" data-target="411">0</span>M</div>
+        <div class="stat-label">Peak Revenue (2021–22)</div>
+        <div class="stat-note">Fell immediately after roster dissolution — cycle repeating</div>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="callout-label">Core Question</span>
+      <p>How do the Brooklyn Nets build stronger fan loyalty and more stable revenue by aligning financial strategy, brand identity, and fan experience — beyond wins and star players?</p>
+    </div>
+
+    <div class="two-col reveal mt-40">
+      <div class="card">
+        <span class="card-tag">What's working</span>
+        <h3>The Assets Are Real</h3>
+        <p>The black-and-white brand is globally iconic. Barclays Center is a top-5 US concert venue. BSE Global owns the arena, giving structural advantages most teams don't have. The New York market provides unmatched media and sponsorship leverage.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">The gap</span>
+        <h3>Trust Was Never Built</h3>
+        <p>Aesthetics became a substitute for community. Jay-Z's early involvement gave credibility that never compounded. The franchise adopted Brooklyn's identity without earning it from residents. The result: fans attached to stars, not the institution.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: FINANCIALS -->
+<section id="financials" style="background: linear-gradient(180deg, var(--black) 0%, #0d0d0d 100%);">
+  <div class="container">
+    <div class="section-label reveal">02 — Financial Snapshot</div>
+    <h2 class="section-title reveal reveal-delay-1">THE NUMBERS<br><em>DON'T LIE</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      The gap between the Nets and Warriors is not just about basketball success. It reflects a decade of compounding investment in arena infrastructure, multi-year sponsorship deals, and non-basketball revenue — all of which exist independent of any scoreboard.
+    </p>
+
+    <!-- Revenue bar comparison -->
+    <div class="reveal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.04em; color:var(--white);">Annual Revenue Comparison (2023–24)</h3>
+        <div style="display:flex; gap:20px;">
+          <span style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--white-dim);">
+            <span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block;"></span> Brooklyn Nets
+          </span>
+          <span style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--white-dim);">
+            <span style="width:10px;height:10px;background:#5aad73;border-radius:2px;display:inline-block;"></span> Golden State Warriors
+          </span>
+        </div>
+      </div>
+      <div class="revenue-bars">
+        <div class="rev-bar-row">
+          <div class="rev-bar-label">Total Revenue</div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill nets" data-width="48" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">$381M</div>
+        </div>
+        <div class="rev-bar-row">
+          <div class="rev-bar-label"></div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill warriors" data-width="100" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">$833M (2024-25)</div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="rev-bar-row">
+          <div class="rev-bar-label">Franchise Value</div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill nets" data-width="52" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">$5.7B (Sportico Dec 2024)</div>
+        </div>
+        <div class="rev-bar-row">
+          <div class="rev-bar-label"></div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill warriors" data-width="100" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">$9.14B</div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="rev-bar-row">
+          <div class="rev-bar-label">Ticket Revenue</div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill nets-sub" data-width="29" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">$73M</div>
+        </div>
+        <div class="rev-bar-row">
+          <div class="rev-bar-label"></div>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill warriors" data-width="100" style="position:absolute;top:0;bottom:0;left:0;"></div>
+          </div>
+          <div class="rev-bar-val">~$250M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="reveal mt-40">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Brooklyn Nets <span style="font-size:9px;opacity:0.6;font-weight:400">(Forbes Oct 2024)</span></th>
+            <th>Golden State Warriors <span style="font-size:9px;opacity:0.6;font-weight:400">(Sportico Nov 2025)</span></th>
+            <th style="color:#C9A84C">2025–26 Projection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Annual Revenue</td>
+            <td>$381M (FY23-24) <span class="gap-tag">−$452M vs GSW</span></td>
+            <td>$833M (2024-25) <span class="tag-good">NBA #1</span></td>
+            <td style="color:#C9A84C;font-size:12px">Nets ~$420M est.<br>GSW ~$900M+ est.</td>
+          </tr>
+          <tr>
+            <td>Franchise Valuation</td>
+            <td>$5.7B <span class="tag-good">↑43% — NBA #4</span></td>
+            <td>$9.14B (Forbes Oct 2024)</td>
+            <td style="color:#C9A84C;font-size:12px">~$6.2B w/ media deal uplift</td>
+          </tr>
+          <tr>
+            <td>NBA Avg Revenue</td>
+            <td>Below avg ($408M avg)</td>
+            <td>2.0× NBA avg</td>
+            <td style="color:#C9A84C;font-size:12px">~$460M avg projected</td>
+          </tr>
+          <tr>
+            <td>Contracted Revenue</td>
+            <td>~$0 disclosed <span class="gap-tag">critical gap</span></td>
+            <td>$3B (Chase Center deals)</td>
+            <td style="color:#C9A84C;font-size:12px">Target: 40% of revenue</td>
+          </tr>
+          <tr>
+            <td>League TV Share</td>
+            <td>$103M (FY23-24)</td>
+            <td>$103M (FY23-24)</td>
+            <td style="color:#C9A84C;font-size:12px">$143M/team <span class="tag-good">+$40M new deal</span></td>
+          </tr>
+          <tr>
+            <td>Non-Basketball Revenue</td>
+            <td>~$90M est. (Barclays #1 globally, Billboard 2024)</td>
+            <td>$120M+ — 200+ events/yr</td>
+            <td style="color:#C9A84C;font-size:12px">~$105M Nets target</td>
+          </tr>
+          <tr>
+            <td>Operating Income</td>
+            <td>$43M (FY22-23, first profit in years)</td>
+            <td>$150M+ est.</td>
+            <td style="color:#C9A84C;font-size:12px">~$65M est. w/ TV deal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px;margin-bottom:0;font-size:9px;font-family:'DM Mono',monospace;color:#444;letter-spacing:0.1em;">
+      Sources: Forbes Oct 2024 | Sportico Dec 2024 &amp; Nov 2025 | NBA Revenue Report 2025 | Billboard 2024
+    </div>
+
+    <div class="callout callout-gold reveal mt-40">
+      <span class="callout-label">The Core Financial Insight</span>
+      <p>The Warriors' advantage isn't inherited — Joe Lacob bought a money-losing club for $450M in 2010. The $9B enterprise was built in 14 years through compounding investment in arena infrastructure, long-term sponsorship contracts, and fan culture. The Nets are approximately 5 years into the same ambition. Sportico (Dec 2024) now values BSE Global at $5.7B — a 43% jump. The gap is closing. The 2025-26 NBA media deal adds $40M/team annually — the single biggest structural tailwind available to every franchise.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION: KOCH DEAL ANALYSIS -->
+<section id="koch" style="background: linear-gradient(180deg, #0d0d0d 0%, var(--black) 100%);">
+  <div class="container">
+    <div class="section-label reveal">02b — Ownership Structure</div>
+    <h2 class="section-title reveal reveal-delay-1">THE KOCH <em>DEAL</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      In June 2024, Julia Koch and her family paid $688M cash for 15% of BSE Global at a $5.8B enterprise value — the highest NBA franchise valuation in a transaction at the time. This is not just a funding event. It is a strategic signal with direct implications for the Nets' financial trajectory and ownership incentive structure.
+    </p>
+
+    <div class="stat-grid reveal">
+      <div class="stat-card">
+        <div class="stat-num gold">$688<span style="font-size:28px">M</span></div>
+        <div class="stat-label">Cash Paid by Koch Family</div>
+        <div class="stat-note">15% stake — June 2024. Tsais retain full control. Source: Sportico</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--white)">$5.8<span style="font-size:28px">B</span></div>
+        <div class="stat-label">BSE Global Enterprise Value</div>
+        <div class="stat-note">Includes Nets + Liberty + Barclays + G-League + training facility</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num red">$1.43<span style="font-size:28px">B</span></div>
+        <div class="stat-label">Net Debt on BSE Books</div>
+        <div class="stat-note">$877M enterprise debt + $550M subordinated owner loans. Source: Sportico</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num gold">$492<span style="font-size:28px">M</span></div>
+        <div class="stat-label">Used to Pay Down Owner Loans</div>
+        <div class="stat-note">Majority of Koch cash went directly to debt reduction — not operations</div>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="callout-label">What This Actually Means</span>
+      <p>The Koch deal was not purely a vote of confidence — it was a balance sheet repair. Tsai needed liquidity. $492M of the $688M went straight to paying down owner loans, not arena investment or content development. That matters strategically: BSE entered 2024-25 with less debt but also less free capital for the aggressive infrastructure moves this analysis recommends.</p>
+    </div>
+
+    <div class="two-col reveal mt-40">
+      <div class="card">
+        <span class="card-tag">What It Signals — Bullish</span>
+        <h3>Validation at the Highest Level</h3>
+        <p>The Koch family — worth $65B+ — is not a passive investor. They have right of first offer on any future control sale, meaning they are positioned for long-term upside. A family of that caliber underwrote BSE's growth story. That is institutional credibility no press release can manufacture. It also confirms the new NBA media deal's expected revenue uplift was priced into the transaction.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">What It Signals — Watch Carefully</span>
+        <h3>Debt Load Is a Strategic Constraint</h3>
+        <p>With $877M in enterprise debt remaining post-deal, BSE Global's capacity for the kind of $500M+ arena district development the Warriors executed at Chase Center is materially limited. Every dollar spent on the Thrive City equivalent has to compete with debt service. The Seydi Framework's recommendations must be phased carefully — high-ROI, capital-light moves first, infrastructure build second.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-gold reveal mt-40">
+      <span class="callout-label">Analyst Note — Seydi Capital</span>
+      <p>Most analyses of the Nets ignore the debt structure entirely. The real story of the Koch deal is the balance sheet, not the headline valuation. A $5.8B enterprise value with $1.43B in net debt implies an equity value of ~$4.37B — below the Forbes $4.8B team valuation. Understanding this gap is the difference between reading a press release and reading a deal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: BRAND IDENTITY -->
+<section id="brand">
+  <div class="container">
+    <div class="section-label reveal">03 — Brand Analysis</div>
+    <h2 class="section-title reveal reveal-delay-1">AESTHETICS VS.<br><em>AUTHENTICITY</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      The 2012 rebrand was genuinely exceptional — one of the best identity redesigns in NBA history. But visual success is not the same as cultural belonging. The Nets adopted Brooklyn's identity before Brooklyn adopted them.
+    </p>
+
+    <div class="two-col reveal">
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);margin-bottom:20px;">What They Got Right</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="t-year">2012</span>
+            <h4>The Rebrand</h4>
+            <p>Black-and-white minimalist identity modeled after NYC subway signage. Merchandise went from 31st out of 30 teams to one of the best-selling jersey lines in the league overnight.</p>
+          </div>
+          <div class="timeline-item">
+            <span class="t-year">2012–13</span>
+            <h4>The "Hello Brooklyn" Campaign</h4>
+            <p>Year one deferred to the borough rather than claiming it. Year two asked "Are You Ready?" Year three declared "We Are Brooklyn." The escalation showed real brand intelligence.</p>
+          </div>
+          <div class="timeline-item">
+            <span class="t-year">2012</span>
+            <h4>Jay-Z's Involvement</h4>
+            <p>Hip-hop's biggest name as part-owner gave instant cultural legitimacy that no marketing budget could buy. Brooklyn-as-lifestyle was already the world's most powerful borough brand.</p>
+          </div>
+          <div class="timeline-item">
+            <span class="t-year">2019–22</span>
+            <h4>The Superteam Moment</h4>
+            <p>KD and Kyrie created peak global visibility. "Brooklyn" trended in markets from Paris to Tokyo. The brand was at full cultural amplitude.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--red);margin-bottom:20px;">The Fundamental Problem</h3>
+        <div class="card" style="margin-bottom:16px;">
+          <span class="card-tag">The Gentrifier's Dilemma</span>
+          <h3>They Claimed Brooklyn Before Brooklyn Claimed Them</h3>
+          <p>Early research showed only 16.7% of YES Network viewers were from Brooklyn. 30.7% were from New Jersey — the franchise's actual legacy fan base. The team's most committed fans were the people it moved away from.</p>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <span class="card-tag">The Authenticity Gap</span>
+          <h3>Brooklyn Residents Had Loyalties Already</h3>
+          <p>Brooklyn fans who cared about basketball were already Knicks fans — or attached to no team. The Nets arrived claiming to be Brooklyn's team and spent 13 years trying to make it true.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">The Cultural Fingerprint</span>
+          <h3>Visibility Without Belonging</h3>
+          <p>The Nets exist in "a liminal space between existence and irrelevance." The fan base is defined more by internet discourse than physical community. Visibility was never converted into belonging — and belonging is what creates loyalty that survives a rebuild.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="callout reveal">
+      <span class="callout-label">Warriors Comparison</span>
+      <p>The Warriors didn't manufacture their cultural identity. They became Silicon Valley's team because ownership and organizational culture genuinely intersected with the region's values. When on-court success plateaued, the institutional infrastructure — Chase Center, Thrive City, Golden State Entertainment — meant the financial floor held. The Nets have the brand. They do not yet have the infrastructure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: FAN LOYALTY -->
+<section id="fans" style="background: linear-gradient(180deg, #0d0d0d 0%, var(--black) 100%);">
+  <div class="container">
+    <div class="section-label reveal">04 — Fan Loyalty Analysis</div>
+    <h2 class="section-title reveal reveal-delay-1">WHO ARE<br><em>THE FANS?</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      To understand why loyalty is unstable, the fan base must be mapped honestly. The Nets' largest segments are structurally transient. The segments capable of durable loyalty are too small or too recently formed.
+    </p>
+
+    <!-- Segment Table -->
+    <div class="reveal" style="border:1px solid var(--border); margin-bottom:40px;">
+      <div class="segment-row header">
+        <div>Segment</div>
+        <div>Loyalty</div>
+        <div>Driver</div>
+        <div>Vulnerability</div>
+      </div>
+      <div class="segment-row">
+        <div class="seg-name">NJ Legacy Fans</div>
+        <div class="loyalty-bar">
+          <div class="loyalty-pip filled"></div><div class="loyalty-pip filled"></div><div class="loyalty-pip filled"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div>
+        </div>
+        <div class="seg-desc">Emotional history — Kidd-Carter era</div>
+        <div class="seg-vuln">Disconnected. Team moved away from them.</div>
+      </div>
+      <div class="segment-row">
+        <div class="seg-name">Brooklyn Converts</div>
+        <div class="loyalty-bar">
+          <div class="loyalty-pip filled"></div><div class="loyalty-pip filled"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div>
+        </div>
+        <div class="seg-desc">Local pride, new-generation identity</div>
+        <div class="seg-vuln">Shallow roots. No multi-decade tradition to anchor them.</div>
+      </div>
+      <div class="segment-row">
+        <div class="seg-name">Fashion / Cultural Fans</div>
+        <div class="loyalty-bar">
+          <div class="loyalty-pip filled"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div>
+        </div>
+        <div class="seg-desc">Brand aesthetics, hip-hop association</div>
+        <div class="seg-vuln">Follow trends. Disappear during rebuilds — largest segment, least loyal.</div>
+      </div>
+      <div class="segment-row">
+        <div class="seg-name">Superstar Renters</div>
+        <div class="loyalty-bar">
+          <div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div><div class="loyalty-pip"></div>
+        </div>
+        <div class="seg-desc">Individual player fandom (KD, Kyrie)</div>
+        <div class="seg-vuln">Fully transient. Leave when the star leaves. Revenue disappears with them.</div>
+      </div>
+      <div class="segment-row">
+        <div class="seg-name">Core Diehards</div>
+        <div class="loyalty-bar">
+          <div class="loyalty-pip gold"></div><div class="loyalty-pip gold"></div><div class="loyalty-pip gold"></div><div class="loyalty-pip gold"></div><div class="loyalty-pip gold"></div>
+        </div>
+        <div class="seg-desc">Identity, community (Brooklyn Brigade)</div>
+        <div class="seg-vuln">Exist but are not yet commercially meaningful at scale.</div>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="callout-label">The Structural Problem</span>
+      <p>The Nets' two largest fan segments — fashion fans and superstar renters — are inherently transient. They attach to the aesthetic or the individual, not the institution. Every superstar departure doesn't just lose a player. It triggers a fan exodus from segments that were never institutionally bonded in the first place.</p>
+    </div>
+
+    <div class="three-col reveal mt-40">
+      <div class="card">
+        <span class="card-tag">The Hype Cycle</span>
+        <h3>Revenue Peaks Then Collapses</h3>
+        <p>Revenue hit $411M in 2021–22 during the superteam peak, fell immediately after dissolution, and restabilized around $381M. This is not growth — it's star-driven inflation and deflation, repeating for the second time.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Cost of Each Reset</span>
+        <h3>More Than the Star's Salary</h3>
+        <p>Each rebuild costs goodwill from casual fans who bought in, sponsor confidence accumulated during the peak, and season-ticket holder trust. Every cycle starts from a lower baseline of institutional credibility.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">The Warriors Model</span>
+        <h3>Loyalty Built Through Compounding</h3>
+        <p>Warriors fans were formed through a decade of shared emotional investment across multiple championships. When success plateaued, institutional infrastructure held the floor. Loyalty wasn't manufactured — it was earned and then protected.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION: COMPETITIVE MOAT -->
+<section id="moat">
+  <div class="container">
+    <div class="section-label reveal">04b — Competitive Analysis</div>
+    <h2 class="section-title reveal reveal-delay-1">WHY THE NETS CAN'T <em>JUST COPY</em> THE WARRIORS</h2>
+    <p class="section-intro reveal reveal-delay-2">
+      The Warriors model is the benchmark. But structural differences mean the Nets cannot simply replicate it. Understanding what they cannot copy is as important as understanding what they should build.
+    </p>
+
+    <div class="two-col reveal">
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);margin-bottom:20px;">What the Nets <span style="color:var(--red)">Cannot</span> Replicate</h3>
+        <div class="card" style="margin-bottom:14px;">
+          <span class="card-tag">Dynasty Emotional Capital</span>
+          <h3>You Can't Buy Shared Memory</h3>
+          <p>The Warriors' fan base was forged through 4 championships in 8 years. Those emotional memories created generational loyalty that no marketing spend can manufacture. The Nets have never won a championship. Their most memorable moments are exits and departures.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <span class="card-tag">Silicon Valley Identity Fusion</span>
+          <h3>Organic Cultural Alignment</h3>
+          <p>The Warriors became Silicon Valley's team organically — ownership culture, data-driven ethos, and innovation narrative all aligned naturally with the region. Brooklyn's identity is more fragmented and contested. The Nets must work harder to earn genuine community fusion.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Chase Center Debt Structure</span>
+          <h3>A Self-Funded Arena With No Debt Drag</h3>
+          <p>Chase Center was privately funded — no public money, and the founding partner model raised ~$300M upfront to cover construction. Barclays Center still carries bond obligations and BSE carries $877M in enterprise debt. The Nets' arena economics are structurally less favorable.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);margin-bottom:20px;">What the Nets <span style="color:var(--gold)">Actually Have</span> That GSW Doesn't</h3>
+        <div class="card" style="margin-bottom:14px;border-color:rgba(201,168,76,0.3);">
+          <span class="card-tag" style="color:var(--gold)">Market Size Advantage</span>
+          <h3>New York Is Not San Francisco</h3>
+          <p>New York City's media market is 3x the size of the Bay Area. Sponsorship ceiling, corporate hospitality demand, and global brand association potential are all categorically larger. The Nets' upside on sponsorship deals, if they build the institutional trust to command premium rates, exceeds the Warriors' addressable market.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;border-color:rgba(201,168,76,0.3);">
+          <span class="card-tag" style="color:var(--gold)">Diaspora Global Reach</span>
+          <h3>A Natural International Pipeline</h3>
+          <p>Brooklyn's Caribbean, West African, and South Asian communities give the Nets authentic cultural connections to global markets where the Warriors compete on pure basketball brand. Lagos, Port-au-Prince, Kingston, and Dakar are reachable through community, not just marketing.</p>
+        </div>
+        <div class="card" style="border-color:rgba(201,168,76,0.3);">
+          <span class="card-tag" style="color:var(--gold)">WNBA Liberty Asset</span>
+          <h3>The Liberty Are Now a Revenue Engine</h3>
+          <p>The New York Liberty — 2024 WNBA champions — are BSE's fastest-growing asset. WNBA valuations tripled in 2024. The Liberty represent exactly the kind of compounding, non-basketball revenue story the Nets need more of. BSE owns both. That's a structural advantage no West Coast team can match in New York.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: STRATEGY -->
+<section id="strategy">
+  <div class="container">
+    <div class="section-label reveal">05 — Strategic Recommendations</div>
+    <h2 class="section-title reveal reveal-delay-1">THE PATH<br><em>FORWARD</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      Five interlocking pillars. Each addresses a specific gap between what the Nets have and what durable franchises require. None depend on winning basketball games.
+    </p>
+
+    <!-- Pillar 1 -->
+    <div class="pillar reveal">
+      <div class="pillar-num">01</div>
+      <div class="pillar-body">
+        <span class="pillar-tag">Financial Infrastructure</span>
+        <h3>Lock In Contractually Obligated Revenue</h3>
+        <p>The Warriors' $3B in contracted arena revenue is their financial moat — it exists regardless of what happens on the court. The Nets must prioritize converting short-term agreements into multi-year commitments. Target 7–10 year suite and premium seating packages, 5–7 year naming rights or founding partner renewals at Barclays, and long-cycle sponsorship structures that cannot be easily exited after a single bad season.</p>
+        <p>The current $100M arena renovation is the right foundation. The next step is using it to lock in the kind of premium seat buyers who sign decade-long deals — and then making those buyers feel they belong to something beyond basketball.</p>
+        <ul>
+          <li>10-yr suite packages</li>
+          <li>Founding partner deals</li>
+          <li>Barclays bond optimization</li>
+          <li>Long-cycle naming rights</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Pillar 2 -->
+    <div class="pillar reveal">
+      <div class="pillar-num">02</div>
+      <div class="pillar-body">
+        <span class="pillar-tag">Arena as Platform</span>
+        <h3>Build Barclays Center Into a Year-Round Cultural Institution</h3>
+        <p>BSE Global already understands this — Joe Tsai has called the non-basketball event business "a great business." The record Caribbean concert slate in 2025 is evidence the strategy is working. The goal is to push Barclays from a basketball arena that hosts events toward a cultural institution that happens to have a basketball team.</p>
+        <p>The Warriors built Thrive City — a mixed-use entertainment district around Chase Center that generates revenue 365 days a year. Barclays is in one of the most dense entertainment markets on earth. The opportunity is larger, not smaller. This means investing in the surrounding blocks, creating year-round programming ownership, and developing the kind of venue identity that fans of music, boxing, comedy, and culture associate with pride regardless of the Nets' record.</p>
+        <ul>
+          <li>Thrive City-style district</li>
+          <li>200+ events per year target</li>
+          <li>Caribbean/Latin programming ownership</li>
+          <li>Resident partnerships</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Pillar 3 -->
+    <div class="pillar reveal">
+      <div class="pillar-num">03</div>
+      <div class="pillar-body">
+        <span class="pillar-tag">Brand Authenticity</span>
+        <h3>Earn Brooklyn — Stop Claiming It</h3>
+        <p>The team cannot market its way to cultural belonging. But it can build real presence through community investment that creates genuine interdependence with the borough. This means youth basketball infrastructure in underserved Brooklyn neighborhoods — not as charity, but as a long-term pipeline for the next generation of fans who grew up with the Nets as their team.</p>
+        <p>It means anchoring the brand in Brooklyn's actual cultural output: Caribbean music, Haitian art, West Indian traditions, immigrant entrepreneurship. Not as performative diversity, but as genuine programming that invites communities into the building. The fan who attends their first Nets game because a concert brought them to Barclays is a fan who can become loyal if the experience earns it.</p>
+        <ul>
+          <li>Brooklyn youth basketball pipeline</li>
+          <li>Caribbean/Haitian cultural programming</li>
+          <li>Neighborhood investment (Flatbush, Crown Heights)</li>
+          <li>Authentic community storytelling</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Pillar 4 -->
+    <div class="pillar reveal">
+      <div class="pillar-num">04</div>
+      <div class="pillar-body">
+        <span class="pillar-tag">Fan Experience</span>
+        <h3>Convert Casual Fans Into Stakeholders</h3>
+        <p>The goal is to reduce the fan base's dependence on star players by creating institutional attachment. This happens at the product level: a membership program that offers real benefits during rebuild seasons (exclusive access, behind-the-scenes content, discounts, community events) rather than just good seats during peaks.</p>
+        <p>Loyalty programs should reward tenure, not just spend. A fan who has attended games through two rebuilds deserves recognition that signals the franchise sees them as a long-term partner. Digital engagement that deepens during offseasons — storytelling, prospect development narratives, front office transparency — keeps attention from evaporating when the team is not competitive.</p>
+        <ul>
+          <li>Tenure-based loyalty program</li>
+          <li>Rebuild-season engagement content</li>
+          <li>Front office transparency moments</li>
+          <li>Mobile/digital community hub</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Pillar 5 -->
+    <div class="pillar reveal">
+      <div class="pillar-num">05</div>
+      <div class="pillar-body">
+        <span class="pillar-tag">Media &amp; Content</span>
+        <h3>Own the Brooklyn Narrative Year-Round</h3>
+        <p>The Warriors built a media and content operation that keeps them culturally relevant 12 months a year. The Nets have the most compelling city in the world as their backdrop and have never fully activated it. A dedicated Brooklyn Nets content studio — producing short-form originals, borough stories, cultural documentaries, and behind-the-scenes access — creates a media presence that does not pause during the offseason.</p>
+        <p>International expansion is also an underdeveloped asset. The African diaspora connection — via Joe Tsai's background, the team's existing African player pipeline, and Brooklyn's enormous Caribbean and West African communities — gives the Nets a culturally authentic path into global markets where the Warriors do not have the same natural foothold.</p>
+        <ul>
+          <li>Brooklyn Nets content studio</li>
+          <li>Diaspora/global community strategy</li>
+          <li>Year-round editorial calendar</li>
+          <li>Borough storytelling IP</li>
+        </ul>
+      </div>
+    </div>
+
+    
+    <!-- Cost Estimates Callout -->
+    <div class="callout callout-gold reveal mt-40">
+      <span class="callout-label">Pillar Cost Estimates — Order of Magnitude</span>
+      <p><strong style="color:var(--white)">Pillar 01 (Contracted Revenue):</strong> $0 incremental capex — this is a sales and negotiation strategy. Cost = front office bandwidth and deal structuring time. &nbsp;|&nbsp; <strong style="color:var(--white)">Pillar 02 (Arena Platform):</strong> $50–150M over 5 years for district activation and programming expansion — partially funded by the existing $100M renovation budget. &nbsp;|&nbsp; <strong style="color:var(--white)">Pillar 03 (Brand Authenticity):</strong> $5–15M/year in sustained community investment — roughly 1.3–4% of current revenue, comparable to a mid-level sponsorship deal. &nbsp;|&nbsp; <strong style="color:var(--white)">Pillar 04 (Fan Stakeholder):</strong> $2–5M to build loyalty platform and digital infrastructure. &nbsp;|&nbsp; <strong style="color:var(--white)">Pillar 05 (Content Studio):</strong> $8–20M/year — comparable to a single mid-tier player salary but with compounding IP value.</p>
+    </div>
+
+<!-- Roadmap -->
+    <div class="reveal mt-40">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--white);margin-bottom:6px;">Implementation Roadmap</h3>
+      <p style="font-size:14px;color:var(--white-dim);margin-bottom:0;">Three phases — each building on the last, none dependent on wins.</p>
+      <div class="roadmap">
+        <div class="roadmap-phase">
+          <span class="phase-label">Phase 01 — Years 1–2</span>
+          <h4>Foundation</h4>
+          <ul>
+            <li>Launch multi-year suite &amp; premium seating sales campaign</li>
+            <li>Restructure sponsorship terms toward 5+ year commitments</li>
+            <li>Announce Brooklyn youth basketball initiative with real funding</li>
+            <li>Launch tenure loyalty program for existing STH base</li>
+            <li>Begin Barclays event programming expansion (target 180+ events/yr)</li>
+          </ul>
+        </div>
+        <div class="roadmap-phase">
+          <span class="phase-label">Phase 02 — Years 2–4</span>
+          <h4>Infrastructure</h4>
+          <ul>
+            <li>Complete arena renovation; activate new premium spaces</li>
+            <li>Launch Brooklyn Nets content studio with original programming</li>
+            <li>Develop Thrive City-equivalent activation around Barclays</li>
+            <li>Build diaspora community programming (Caribbean, West African)</li>
+            <li>Establish founding partner class for 10-year deals</li>
+          </ul>
+        </div>
+        <div class="roadmap-phase">
+          <span class="phase-label">Phase 03 — Years 4–7</span>
+          <h4>Compounding</h4>
+          <ul>
+            <li>$500M+ revenue floor regardless of team record</li>
+            <li>Barclays Center recognized as top 3 US entertainment venue</li>
+            <li>Loyalty program members represent 40%+ of ticket revenue</li>
+            <li>Brooklyn Nets brand ranked in NBA top 5 by brand value</li>
+            <li>International fanbase anchored in diaspora communities</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+
+<!-- SECTION: RISK ANALYSIS -->
+<section id="risk" style="background: linear-gradient(180deg, #0d0d0d 0%, var(--black) 100%);">
+  <div class="container">
+    <div class="section-label reveal">06 — Risk & Measurement</div>
+    <h2 class="section-title reveal reveal-delay-1">WHAT COULD <em>GO WRONG</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      Every strategy document that omits risk is a pitch deck, not an analysis. Here are the four most credible failure scenarios — and what BSE Global would need to do differently if they materialize.
+    </p>
+
+    <div class="two-col reveal">
+      <div class="card" style="margin-bottom:16px;">
+        <span class="card-tag">Risk 01 — Financial</span>
+        <h3>Debt Load Stalls Infrastructure Investment</h3>
+        <p>BSE carries $877M in enterprise debt post-Koch deal. If the NBA media deal uplift is slower to materialize than projected, or if a rebuild season causes gate revenue to fall further, BSE may lack the free capital to fund arena district development, the content studio, and the community investment programs simultaneously. The risk is sequencing failure — trying to do everything at once and executing nothing well.</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--gold);font-style:italic;">Mitigation: Phase the Seydi Framework — contractual revenue lock-in first, capex-heavy moves second. Every dollar of new contracted revenue reduces debt service risk.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <span class="card-tag">Risk 02 — Brand</span>
+        <h3>Community Investment Reads as Performative</h3>
+        <p>The most dangerous version of Pillar 03 is a youth basketball program that gets a press release but no sustained funding. Brooklyn communities have seen corporate "investment" arrive and disappear for decades. If the Nets' community presence feels transactional — showing up during a rebuild for goodwill then pulling back — it actively damages trust rather than building it. Authenticity cannot be faked at the neighborhood level.</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--gold);font-style:italic;">Mitigation: Multi-year committed funding with local community organizations as co-owners of the program, not recipients of charity.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <span class="card-tag">Risk 03 — Competitive</span>
+        <h3>The Knicks Win First</h3>
+        <p>The New York Knicks are ascending — playoff contenders, MSG renovation complete, a resurgent fan base. If the Knicks win a championship before the Nets complete their rebuild, it cements New York City basketball identity around Madison Square Garden for a generation. The Nets would be fighting for the second-team position in the world's biggest market — permanently disadvantaged in corporate hospitality, sponsorship rates, and casual fan attention.</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--gold);font-style:italic;">Mitigation: Double down on Brooklyn-specific identity. The Nets cannot out-Knick the Knicks. They win by being undeniably, irreplaceably Brooklyn.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Risk 04 — Execution</span>
+        <h3>Arena Renovation Underperforms Projections</h3>
+        <p>The $100M Barclays renovation is the single largest near-term capital commitment. If premium seating sales disappoint — which is a real risk during a rebuild when corporate buyers want wins, not potential — the ROI timeline extends and the financial case for the entire framework weakens. The Warriors' premium seat sellout was driven partly by a championship team. The Nets must sell the arena experience independent of the scoreboard.</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--gold);font-style:italic;">Mitigation: Anchor premium packages to non-basketball event access, not just Nets games. Sell the venue, not the team record.</p>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2 class="section-title reveal reveal-delay-1" style="margin-top:20px;">HOW DO YOU KNOW <em>IT'S WORKING?</em></h2>
+    <p class="section-intro reveal reveal-delay-2">
+      Strategy without measurement is a memo. Here is the Seydi Capital KPI framework — the metrics BSE Global should track to know whether the five pillars are actually moving the needle.
+    </p>
+
+    <div class="three-col reveal">
+      <div class="card">
+        <span class="card-tag">Financial Health KPIs</span>
+        <h3>Revenue Stability Metrics</h3>
+        <p>Track contracted revenue as a % of total — target 40%+ within 5 years. Measure average sponsorship deal length — target 5yr+ average. Monitor non-basketball revenue as % of total — target 30%+ by Year 3. Operating margin should hold above 10% through rebuild seasons, not just peak years.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Fan Loyalty KPIs</span>
+        <h3>Institutional Attachment Metrics</h3>
+        <p>Season ticket renewal rate is the single most important loyalty metric — target 80%+ even during a sub-.500 season. Track merchandise revenue per fan (not per win). Measure NPS score among Brooklyn zip codes specifically. Monitor social follower quality — engagement rate matters more than follower count.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Brand Authenticity KPIs</span>
+        <h3>Community Presence Metrics</h3>
+        <p>Track % of YES Network viewers from Brooklyn year-over-year — target 25%+ within 4 years. Measure media mentions associating "Brooklyn Nets" with specific neighborhoods. Survey community trust scores annually in Flatbush, Crown Heights, Bed-Stuy. Track youth program participants and conversion to ticket buyers at age 18.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-gold reveal mt-40">
+      <span class="callout-label">The Core Measurement Philosophy — Seydi Capital</span>
+      <p>The Nets should not measure success by wins. They should measure it by what percentage of their revenue survives a losing season. That number — call it the Loyalty Floor — is the true indicator of institutional health. The Warriors' Loyalty Floor is near 100%. The Nets' current Loyalty Floor is unknown because it has never been tested by a long rebuild without a superstar on the horizon. Building that floor is the entire point of this framework.</p>
+    </div>
+  </div>
+</section>
+
+<section id="closing">
+  <div class="container">
+    <div class="section-label reveal" style="justify-content:center;">Thesis</div>
+    <p class="big-statement reveal reveal-delay-1">
+      THE NETS DON'T NEED A <span>SUPERSTAR.</span><br>THEY NEED AN <span>INSTITUTION.</span>
+    </p>
+    <p class="closing-body reveal reveal-delay-2">
+      The market is there. The arena is there. The brand identity is there. What has been missing is the structural commitment to converting visibility into belonging — and belonging into revenue that doesn't reset every time a roster changes. This is how the Brooklyn Nets build a $9 billion franchise without waiting for a dynasty.
+    </p>
+    <div class="sig reveal reveal-delay-3">
+      <div class="sig-line"></div>
+      <div class="sig-name">ISMAEL A. SEYDI</div>
+      <div class="sig-title">Seydi Capital | Creative Finance &amp; Brand Strategy</div>
+      <div style="margin-top:12px; font-family:'DM Mono',monospace; font-size:9px; color:rgba(245,245,240,0.3); letter-spacing:0.12em;">SEYDI CAPITAL — BEYOND THE WINS — V2.0 — THE SEYDI APPROACH</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ── INTERSECTION OBSERVER: REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => revealObs.observe(el));
+
+  // ── INTERSECTION OBSERVER: BAR CHARTS ──
+  const bars = document.querySelectorAll('.rev-bar-fill');
+  const barObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const w = e.target.getAttribute('data-width');
+        if (w) e.target.style.width = w + '%';
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(b => barObs.observe(b));
+
+  // ── COUNTER ANIMATION ──
+  const counters = document.querySelectorAll('.counter');
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.getAttribute('data-target'));
+        const duration = 1400;
+        const start = performance.now();
+        const update = (now) => {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          e.target.textContent = Math.round(eased * target);
+          if (progress < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+        counterObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObs.observe(c));
+
+  // ── NAV ACTIVE STATE ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const navObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.getAttribute('id');
+        navLinks.forEach(a => {
+          a.classList.remove('active');
+          if (a.getAttribute('href') === '#' + id) a.classList.add('active');
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
